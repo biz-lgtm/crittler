@@ -264,7 +264,8 @@ end
 ---------------------------------------------------------------------------
 -- Nachrichten senden (gedrosselt, max. 1 pro Sekunde)
 ---------------------------------------------------------------------------
-local queue, lastSend = {}, 0
+-- lowQueue: große Listen (Ausrüstung, Rezepte); gehen erst raus, wenn sonst nichts wartet
+local queue, lowQueue, lastSend = {}, {}, 0
 
 function ns:CanSend()
 	if not ns:InGuild() then return false end
@@ -273,9 +274,10 @@ function ns:CanSend()
 end
 
 local function Pump()
-	if #queue == 0 then return end
+	if #queue == 0 and #lowQueue == 0 then return end
 	if not ns:CanSend() then
 		wipe(queue)
+		wipe(lowQueue)
 		return
 	end
 	local wait = 1 - (GetTime() - lastSend)
@@ -283,15 +285,15 @@ local function Pump()
 		C_Timer.After(wait + 0.05, Pump)
 		return
 	end
-	local msg = tremove(queue, 1)
+	local msg = tremove(queue, 1) or tremove(lowQueue, 1)
 	lastSend = GetTime()
 	pcall(C_ChatInfo.SendAddonMessage, ns.PREFIX, msg, "GUILD")
-	if #queue > 0 then
+	if #queue > 0 or #lowQueue > 0 then
 		C_Timer.After(1.05, Pump)
 	end
 end
 
-function ns:Send(msgType, ...)
+local function Enqueue(list, msgType, ...)
 	if not ns:CanSend() then return end
 	local msg = msgType
 	for i = 1, select("#", ...) do
@@ -299,8 +301,19 @@ function ns:Send(msgType, ...)
 	end
 	if #msg > 255 then return end
 	if msgType == "PO" and #queue > 4 then return end -- Positionen nie stauen
-	tinsert(queue, msg)
-	if #queue == 1 then Pump() end
+	if list == lowQueue and #lowQueue > 120 then return end
+	local idle = #queue == 0 and #lowQueue == 0
+	tinsert(list, msg)
+	if idle then Pump() end
+end
+
+function ns:Send(msgType, ...)
+	Enqueue(queue, msgType, ...)
+end
+
+-- Wie Send, aber mit Nachrang: hält Banner, Status und Positionen nicht auf
+function ns:SendLow(msgType, ...)
+	Enqueue(lowQueue, msgType, ...)
 end
 
 ns:On("CHAT_MSG_ADDON", function(prefix, msg, channel, sender)
@@ -494,6 +507,7 @@ local function Hello()
 	if ns.SendWishes then ns:SendWishes() end
 	if ns.SendEvents then ns:SendEvents() end
 	if ns.SendWeek then ns:SendWeek() end
+	if ns.SendGear then ns:SendGear() end
 	if ns.QueueRecap then ns:QueueRecap() end
 	if ns.VersionLogin then ns:VersionLogin() end
 end

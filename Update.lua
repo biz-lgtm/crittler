@@ -9,6 +9,9 @@ local ICON = "Interface\\Icons\\Ability_CriticalStrike"
 -- Neueste Version zuerst. Vor jedem Tag hier einen Eintrag ergänzen (siehe LIESMICH.md).
 ns.CHANGELOG = {
 	{ "1.7.0", {
+		"Ausrüstung ansehen: Klick auf eine Zeile im Reiter „Statistiken“",
+		"Rezepte ansehen: Klick auf eine Zeile im Reiter „Berufe“. Dafür einmal das eigene Berufsfenster öffnen",
+		"Die Suche im Reiter „Berufe“ findet auch Rezepte und zeigt, wer sie herstellen kann (/crit rezept)",
 		"Hinweis auf neue Versionen: Banner beim Einloggen, Streifen oben im Fenster und roter Punkt am Minimap-Knopf",
 		"Der Hinweis kommt auch dann, wenn gerade niemand mit der neuen Version online ist",
 		"Statistiken: Wer eine veraltete Version hat, ist markiert",

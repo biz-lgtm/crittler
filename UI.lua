@@ -225,6 +225,7 @@ local function HideAll()
 	for _, pool in pairs(pools) do
 		for _, r in ipairs(pool) do
 			r:Hide()
+			r.onClick = nil -- wird beim Zeichnen neu gesetzt
 		end
 	end
 end
@@ -262,6 +263,9 @@ local function BaseRow(h)
 		self.hl:Hide()
 		GameTooltip:Hide()
 	end)
+	r:SetScript("OnMouseUp", function(self)
+		if self.onClick then self.onClick() end
+	end)
 	return r
 end
 
@@ -295,6 +299,9 @@ local function MemberTip(self)
 		GameTooltip:AddLine("Zuletzt gesehen: " .. date("%d.%m. %H:%M", m.seen), 0.6, 0.6, 0.6)
 	else
 		GameTooltip:AddLine("Offline", 0.6, 0.6, 0.6)
+	end
+	if self.onClick and self.clickHint then
+		GameTooltip:AddLine(self.clickHint, 1, 0.82, 0)
 	end
 	GameTooltip:Show()
 end
@@ -411,7 +418,7 @@ local function Input(width, hint, maxLetters)
 end
 
 local profFilter = ""
-local searchBox = Input(W, "Beruf oder Name suchen …", 40)
+local searchBox = Input(W, "Beruf, Name oder Rezept suchen …", 40)
 searchBox:SetScript("OnEnterPressed", searchBox.ClearFocus)
 searchBox:SetScript("OnTextChanged", function(self)
 	local text = strtrim(self:GetText() or "")
@@ -699,6 +706,8 @@ render["Statistiken"] = function(top)
 		local online = ns:IsOnline(m.name)
 		local rc = RANK[i] or RANK[0]
 		r.member = m
+		r.clickHint = "Klick: Ausrüstung ansehen"
+		r.onClick = function() ns:ShowGear(m.name) end
 		r.bg:SetShown(i % 2 == 1)
 		r.me:SetShown(m.name == ns.me)
 		r.rank:SetText(i)
@@ -807,7 +816,8 @@ end
 
 render["Berufe"] = function(top)
 	local groups = ns:ProfessionGroups(profFilter)
-	if #groups == 0 then
+	local hits, more = ns:FindRecipes(profFilter, 25)
+	if #groups == 0 and #hits == 0 then
 		local y = Head(1, top + 28, "Berufe der Crittler")
 		return Line(1, y, profFilter ~= "" and "|cff888888Niemand gefunden.|r" or "|cff888888Noch keine Berufe bekannt.|r")
 	end
@@ -825,9 +835,20 @@ render["Berufe"] = function(top)
 			r.name:SetTextColor(ClassColor(e.member.class))
 			r.bar:SetStatusBarColor(0.3, 0.6, 0.9)
 			r.bar:SetValue(e.max > 0 and (e.level / e.max * 100) or 0)
-			r.bar.text:SetText("")
+			local count = ns:AnnouncedRecipes(e.member, e.prof)
+			r.bar.text:SetText(count > 0 and (count .. " Rezepte") or "")
 			r.value:SetText(e.max > 0 and (e.level .. " / " .. e.max) or tostring(e.level))
+			r.clickHint = "Klick: Rezepte ansehen"
+			r.onClick = function() ns:ShowRecipes(e.member.name, e.prof) end
 		end
+	end
+	-- Suche trifft auch Rezepte: wer kann das herstellen?
+	if #hits > 0 then
+		y = Head(#groups + 1, y + (#groups > 0 and 8 or 0), "Rezepte mit „" .. profFilter .. "“")
+		for i, hit in ipairs(hits) do
+			y = Line(i, y, hit.n .. "  |cff888888" .. hit.prof .. "|r", table.concat(hit.who, ", "))
+		end
+		if more then y = Line(#hits + 1, y, "|cff888888… und weitere. Bitte genauer suchen.|r") end
 	end
 	return y
 end
@@ -1035,7 +1056,8 @@ local INFO = {
 		.. "Ausrüstung (durchschnittliche Gegenstandsstufe) oder Diese Woche (Punkte seit Montag: 10 pro Level, 1 pro Quest, "
 		.. "3 pro seltener Beute, minus 2 pro Tod).\n"
 		.. "Grüner Punkt am Klassen-Icon heißt online, grauer offline. Der goldene Strich links markiert dich. "
-		.. "Tank, Heiler oder DD kommt aus der Spezialisierung oder aus deinen Optionen. Mit der Maus über einer Zeile siehst du alle Details." },
+		.. "Tank, Heiler oder DD kommt aus der Spezialisierung oder aus deinen Optionen. Mit der Maus über einer Zeile siehst du alle Details, "
+		.. "ein Klick zeigt rechts die Ausrüstung dieser Person." },
 	["Termine"] = { "Verabreden und Gruppe finden",
 		"„Jetzt Gruppe suchen“ ruft sofort alle zusammen und läuft nach 45 Minuten ab. „Termin anlegen“ plant etwas für später: "
 		.. "den Tag mit dem Knopf wählen (Linksklick vor, Rechtsklick zurück) und die Uhrzeit eintragen.\n"
@@ -1046,7 +1068,10 @@ local INFO = {
 		.. "Angezeigt werden nur Leute, die online sind. Beim Annehmen einer Quest bekommst du außerdem einen Hinweis im Chat." },
 	["Berufe"] = { "Wer kann was?",
 		"Alle Berufe der Gilde, pro Beruf sortiert nach Stufe. Die Zahl rechts bedeutet: aktuelle Stufe / höchste Stufe, "
-		.. "die derzeit erreichbar ist. Im Suchfeld filterst du nach einem Beruf oder einem Namen." },
+		.. "die derzeit erreichbar ist. Ein Klick auf eine Zeile zeigt rechts die Rezepte dieser Person. Sie sind bekannt, "
+		.. "sobald sie ihr Berufsfenster einmal geöffnet hat.\n"
+		.. "Im Suchfeld filterst du nach Beruf oder Name. Ab drei Buchstaben findet die Suche auch Rezepte "
+		.. "und zeigt, wer sie herstellen kann." },
 	["Wünsche"] = { "Was suchst du?",
 		"Feld anklicken, dann einen Gegenstand mit Shift-Klick einfügen oder den Namen tippen und Enter drücken. "
 		.. "Findet ein anderer Crittler so einen Gegenstand, bekommt ihr beide ein Banner.\n"
@@ -1177,6 +1202,7 @@ Render = function()
 	if not open then
 		info:Hide()
 		update:Hide()
+		ns:ClosePanel()
 		summary:SetText("")
 		lock.title:SetText(format("Nur für Mitglieder von „%s“", ns.GUILD))
 		lock.text:SetText(ns:LockText() .. "\n\nSolange du nicht in der Gilde bist, sendet und empfängt das Addon nichts.")
@@ -1304,6 +1330,8 @@ SlashCmdList["CRITTLER"] = function(input)
 			ns:SendStatus()
 			ns:Print(pick and ("Deine Rolle: " .. ROLE[pick].label) or "Rolle wird wieder automatisch aus der Spezialisierung gelesen.")
 		end
+	elseif cmd == "rezept" or cmd == "rezepte" then
+		ns:PrintRecipes(arg)
 	elseif cmd == "version" then
 		ns:PrintVersions(arg)
 	elseif cmd == "neu" then
@@ -1332,6 +1360,7 @@ SlashCmdList["CRITTLER"] = function(input)
 		print("  /crit play <name> – Sound abspielen (z. B. murloc)")
 		print("  /crit suche <text> – Gruppensuche starten (z. B. Todesminen)")
 		print("  /crit beruf <text> – wer hat welchen Beruf (z. B. schmied)")
+		print("  /crit rezept <text> – wer kann das herstellen (z. B. trank)")
 		print("  /crit wunsch <Gegenstand> – auf die Wunschliste setzen")
 		print("  /crit rolle tank | heal | dd | auto – eigene Rolle festlegen")
 		print("  /crit version – Versionen aller Crittler (ignorieren: Update-Hinweis abschalten)")

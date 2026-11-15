@@ -16,6 +16,9 @@ Deaths.lua
 Loot.lua
 Quests.lua
 Professions.lua
+Recipes.lua
+Gear.lua
+Panel.lua
 Wishes.lua
 Events.lua
 Week.lua

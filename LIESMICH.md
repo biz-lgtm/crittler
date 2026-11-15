@@ -39,6 +39,12 @@ Falls das Addon als „veraltet“ markiert ist: in `Crittler.toc` die Zahl hint
 - **Soundboard** – Sounds bei allen abspielen (Reiter „Sounds“).
 - **Erfolge** – 19 eigene Gilden-Erfolge (Reiter „Erfolge“).
 - **Loot-Angeber** – seltene und bessere Drops werden als Banner geteilt.
+- **Ausrüstung ansehen** – ein Klick auf eine Zeile im Reiter „Statistiken“ zeigt rechts neben dem Fenster
+  die angelegten Gegenstände dieser Person, mit Tooltip. Ist sie offline, sieht man den zuletzt
+  gespeicherten Stand.
+- **Rezepte** – ein Klick auf eine Zeile im Reiter „Berufe“ zeigt die Rezepte dieser Person. Erfasst werden
+  sie, sobald jemand sein Berufsfenster öffnet. Die Suche im Reiter „Berufe“ findet ab drei Buchstaben
+  auch Rezepte und zeigt, wer sie herstellen kann.
 - **Update-Hinweis** – gibt es eine neuere Version, erscheint beim Einloggen ein Banner, oben im Fenster
   ein roter Streifen und am Minimap-Knopf ein roter Punkt. Jeder merkt sich die höchste Version, die er
   gesehen hat, und sagt sie weiter; der Hinweis kommt also auch, wenn gerade niemand mit der neuen
@@ -55,6 +61,7 @@ mit gedrückter Maustaste lässt er sich um die Minimap ziehen.
 - `/crit play murloc` – Sound abspielen
 - `/crit suche Todesminen` – Gruppensuche starten
 - `/crit beruf schmied` – wer hat diesen Beruf, mit Stufe
+- `/crit rezept trank` – wer kann etwas mit diesem Namen herstellen
 - `/crit wunsch <Gegenstand>` – auf die Wunschliste setzen (ohne Angabe: Liste anzeigen)
 - `/crit rolle tank|heal|dd|auto` – eigene Rolle von Hand festlegen
 - `/crit version` – eigene Version, neueste bekannte Version und die Versionen aller Crittler

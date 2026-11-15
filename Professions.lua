@@ -43,7 +43,9 @@ local function Encode(list)
 	local parts = {}
 	for _, p in ipairs(list) do
 		local name = tostring(p.n):gsub("[%^,:]", " ")
-		tinsert(parts, format("%s:%d:%d:%d", name, p.l or 0, p.m or 0, p.i or 0))
+		-- 5. Feld: Anzahl der erfassten Rezepte (siehe Recipes.lua)
+		tinsert(parts, format("%s:%d:%d:%d:%d", name, p.l or 0, p.m or 0, p.i or 0,
+			ns.RecipeCount and ns:RecipeCount(p.n) or 0))
 	end
 	return table.concat(parts, ",")
 end
@@ -70,14 +72,15 @@ ns:Handle("PR", function(name, isMe, list)
 	local profs = {}
 	if list and list ~= "" then
 		for _, entry in ipairs({ strsplit(",", list) }) do
-			local n, l, m, i = strsplit(":", entry)
-			l, m, i = tonumber(l), tonumber(m), tonumber(i)
+			local n, l, m, i, c = strsplit(":", entry)
+			l, m, i, c = tonumber(l), tonumber(m), tonumber(i), tonumber(c)
 			if n and n ~= "" and l and #profs < MAX_ENTRIES then
-				tinsert(profs, { n = n, l = l, m = m or 0, i = (i and i > 0) and i or nil })
+				tinsert(profs, { n = n, l = l, m = m or 0, i = (i and i > 0) and i or nil, c = c or 0 })
 			end
 		end
 	end
 	ns:Member(name).profs = profs
+	if ns.SyncRecipes then ns:SyncRecipes(name) end
 	ns:RefreshUI()
 end)
 
@@ -96,7 +99,7 @@ function ns:ProfessionGroups(filter)
 					tinsert(order, g)
 				end
 				g.icon = g.icon or p.i
-				tinsert(g.list, { member = member, level = p.l or 0, max = p.m or 0 })
+				tinsert(g.list, { member = member, level = p.l or 0, max = p.m or 0, prof = p.n })
 			end
 		end
 	end
