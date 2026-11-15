@@ -391,7 +391,8 @@ function ns:SendStatus()
 	m.spec = spec ~= "" and spec or nil
 	m.role = role ~= "" and role or nil
 	m.ilvl = ilvl > 0 and ilvl or nil
-	ns:Send("ST", level, xp, zone, class, ns.cdb.deaths, ns.VERSION, UnitGUID and UnitGUID("player") or "", spec, role, ilvl)
+	ns:Send("ST", level, xp, zone, class, ns.cdb.deaths, ns.VERSION, UnitGUID and UnitGUID("player") or "", spec, role, ilvl,
+		ns.LatestVersion and ns:LatestVersion() or "")
 	ns:RefreshUI()
 end
 
@@ -407,15 +408,8 @@ function ns:QueueStatus(delay)
 	end)
 end
 
-local function VersionNum(v)
-	local a, b, c = tostring(v or ""):match("^v?(%d+)%.(%d+)%.?(%d*)")
-	if not a then return 0 end
-	return tonumber(a) * 10000 + tonumber(b) * 100 + (tonumber(c) or 0)
-end
-
-local versionWarned = false
-
-ns:Handle("ST", function(name, isMe, level, xp, zone, class, deaths, version, guid, spec, role, ilvl)
+-- latest: höchste Version, die der Absender je gesehen hat (siehe Update.lua)
+ns:Handle("ST", function(name, isMe, level, xp, zone, class, deaths, version, guid, spec, role, ilvl, latest)
 	if isMe then return end
 	-- eigenes Echo unter noch unbekanntem vollen Namen: an der Charakter-ID erkennen
 	if guid and guid ~= "" and guid == ns.guid then
@@ -449,12 +443,10 @@ ns:Handle("ST", function(name, isMe, level, xp, zone, class, deaths, version, gu
 	end
 	ilvl = tonumber(ilvl)
 	if ilvl then m.ilvl = ilvl > 0 and ilvl or nil end
-	if version and version ~= "" then
-		m.version = version
-		if not versionWarned and VersionNum(version) > VersionNum(ns.VERSION) then
-			versionWarned = true
-			ns:Print(format("%s nutzt Version %s, du hast %s. Bitte aktualisieren.", name, version, ns.VERSION))
-		end
+	if version and version ~= "" then m.version = version end
+	if ns.NoteVersion then
+		ns:NoteVersion(version)
+		ns:NoteVersion(latest)
 	end
 	ns:RefreshUI()
 end)
@@ -503,6 +495,7 @@ local function Hello()
 	if ns.SendEvents then ns:SendEvents() end
 	if ns.SendWeek then ns:SendWeek() end
 	if ns.QueueRecap then ns:QueueRecap() end
+	if ns.VersionLogin then ns:VersionLogin() end
 end
 
 ns:On("PLAYER_XP_UPDATE", function() ns:QueueStatus(5) end)

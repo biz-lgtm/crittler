@@ -284,7 +284,9 @@ local function MemberTip(self)
 		GameTooltip:AddDoubleLine(p.n, (p.m or 0) > 0 and (p.l .. " / " .. p.m) or tostring(p.l), 0.7, 0.7, 0.7, 0.5, 0.75, 1)
 	end
 	local version = m.name == ns.me and ns.VERSION or m.version
-	if version then
+	if version and ns:IsOutdated(version) then
+		GameTooltip:AddDoubleLine("Version", version .. " (veraltet)", 0.7, 0.7, 0.7, 1, 0.35, 0.3)
+	elseif version then
 		GameTooltip:AddDoubleLine("Version", version, 0.7, 0.7, 0.7, 1, 1, 1)
 	end
 	if online then
@@ -715,6 +717,9 @@ render["Statistiken"] = function(top)
 			r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 		end
 		local sub = ClassLine(m)
+		if ns:IsOutdated(m.name == ns.me and ns.VERSION or m.version) then
+			sub = (sub ~= "" and (sub .. " · ") or "") .. "|cffff5a4dalte Version|r"
+		end
 		r.sub:SetText(sub)
 		r.name:ClearAllPoints()
 		if sub ~= "" then
@@ -954,9 +959,14 @@ render["Optionen"] = function(top)
 	y = Choice(4, y, "Banner", { { "test", "Testen" } }, nil, function()
 		ns:Toast("Interface\\Icons\\Spell_Holy_SurgeOfLight", "Level-Up!", "Testi ist jetzt Level 42!", 888)
 	end)
+	y = Choice(5, y, "Was ist neu", { { "show", "Anzeigen" } }, nil, function()
+		if not ns:ShowNews() then ns:Print("Für diese Version sind keine Neuigkeiten hinterlegt.") end
+	end)
 
 	y = Head(3, y + 8, "Über")
-	y = Line(1, y, "Die Crittler", "Version " .. ns.VERSION)
+	local latest = ns:UpdateAvailable()
+	y = Line(1, y, "Die Crittler", "Version " .. ns.VERSION
+		.. (latest and format("  |cffff6a55(verfügbar: %s)|r", latest) or ""))
 	return y
 end
 
@@ -1078,17 +1088,44 @@ info.text:SetSpacing(3)
 info.text:SetTextColor(0.85, 0.85, 0.85)
 info:Hide()
 
--- Zeigt die Erklärung (falls eingeschaltet), rückt die Eingabefelder darunter
--- und liefert die Höhe, ab der der eigentliche Inhalt beginnt.
+-- Streifen ganz oben in jedem Reiter, solange es eine neuere Version gibt
+local update = CreateFrame("Frame", nil, child, "BackdropTemplate")
+update:SetPoint("TOPLEFT", child, "TOPLEFT", 0, 0)
+update:SetSize(W, 28)
+update:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+update:SetBackdropColor(1, 0.3, 0.2, 0.14)
+update:SetBackdropBorderColor(1, 0.35, 0.25, 0.5)
+update.bar = update:CreateTexture(nil, "ARTWORK")
+update.bar:SetColorTexture(1, 0.35, 0.25, 1)
+update.bar:SetPoint("TOPLEFT", update, "TOPLEFT", 1, -1)
+update.bar:SetPoint("BOTTOMLEFT", update, "BOTTOMLEFT", 1, 1)
+update.bar:SetWidth(3)
+update.text = FS(update, "GameFontHighlightSmall", W - 28)
+update.text:SetPoint("LEFT", update, "LEFT", 14, 0)
+update:Hide()
+
+-- Zeigt Update-Streifen und Erklärung (falls eingeschaltet), rückt die Eingabefelder
+-- darunter und liefert die Höhe, ab der der eigentliche Inhalt beginnt.
 local function PlaceTop()
 	local top = 0
+	local latest = ns:UpdateAvailable()
+	if latest then
+		update.text:SetText(format("|cffff6a55Version %s ist verfügbar.|r Du hast %s. Bitte über die CurseForge-App aktualisieren.",
+			latest, ns.VERSION))
+		update:Show()
+		top = update:GetHeight() + 8
+	else
+		update:Hide()
+	end
 	local entry = INFO[current]
 	if entry and ns.db.settings.showInfo then
 		info.title:SetText(entry[1])
 		info.text:SetText(entry[2])
 		info:SetHeight(9 + (info.title:GetStringHeight() or 12) + 5 + (info.text:GetStringHeight() or 40) + 11)
+		info:ClearAllPoints()
+		info:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -top)
 		info:Show()
-		top = info:GetHeight() + 10
+		top = top + info:GetHeight() + 10
 	else
 		info:Hide()
 	end
@@ -1139,6 +1176,7 @@ Render = function()
 	-- Nicht in der Gilde: nur der Hinweis, keine Mitglieder, keine Reiter
 	if not open then
 		info:Hide()
+		update:Hide()
 		summary:SetText("")
 		lock.title:SetText(format("Nur für Mitglieder von „%s“", ns.GUILD))
 		lock.text:SetText(ns:LockText() .. "\n\nSolange du nicht in der Gilde bist, sendet und empfängt das Addon nichts.")
@@ -1266,6 +1304,10 @@ SlashCmdList["CRITTLER"] = function(input)
 			ns:SendStatus()
 			ns:Print(pick and ("Deine Rolle: " .. ROLE[pick].label) or "Rolle wird wieder automatisch aus der Spezialisierung gelesen.")
 		end
+	elseif cmd == "version" then
+		ns:PrintVersions(arg)
+	elseif cmd == "neu" then
+		if not ns:ShowNews() then ns:Print("Für diese Version sind keine Neuigkeiten hinterlegt.") end
 	elseif cmd == "minimap" then
 		local mm = ns.db.settings.minimap
 		mm.hide = not mm.hide
@@ -1292,6 +1334,8 @@ SlashCmdList["CRITTLER"] = function(input)
 		print("  /crit beruf <text> – wer hat welchen Beruf (z. B. schmied)")
 		print("  /crit wunsch <Gegenstand> – auf die Wunschliste setzen")
 		print("  /crit rolle tank | heal | dd | auto – eigene Rolle festlegen")
+		print("  /crit version – Versionen aller Crittler (ignorieren: Update-Hinweis abschalten)")
+		print("  /crit neu – was ist neu in dieser Version")
 		print("  /crit minimap – Minimap-Button ein-/ausblenden")
 		print("  /crit reset – gespeicherte Mitglieder und Tode löschen")
 	end

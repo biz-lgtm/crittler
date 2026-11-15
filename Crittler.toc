@@ -20,6 +20,7 @@ Wishes.lua
 Events.lua
 Week.lua
 Recap.lua
+Update.lua
 Map.lua
 Soundboard.lua
 Minimap.lua

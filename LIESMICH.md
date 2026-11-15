@@ -39,6 +39,11 @@ Falls das Addon als „veraltet“ markiert ist: in `Crittler.toc` die Zahl hint
 - **Soundboard** – Sounds bei allen abspielen (Reiter „Sounds“).
 - **Erfolge** – 19 eigene Gilden-Erfolge (Reiter „Erfolge“).
 - **Loot-Angeber** – seltene und bessere Drops werden als Banner geteilt.
+- **Update-Hinweis** – gibt es eine neuere Version, erscheint beim Einloggen ein Banner, oben im Fenster
+  ein roter Streifen und am Minimap-Knopf ein roter Punkt. Jeder merkt sich die höchste Version, die er
+  gesehen hat, und sagt sie weiter; der Hinweis kommt also auch, wenn gerade niemand mit der neuen
+  Version online ist. Im Reiter „Statistiken“ sind Leute mit alter Version markiert.
+- **Was ist neu** – nach einem Update zeigt ein Fenster einmal die Änderungen.
 
 ## Minimap-Button
 Linksklick öffnet das Fenster, Rechtsklick schreibt die Rangliste in den Chat,
@@ -52,6 +57,9 @@ mit gedrückter Maustaste lässt er sich um die Minimap ziehen.
 - `/crit beruf schmied` – wer hat diesen Beruf, mit Stufe
 - `/crit wunsch <Gegenstand>` – auf die Wunschliste setzen (ohne Angabe: Liste anzeigen)
 - `/crit rolle tank|heal|dd|auto` – eigene Rolle von Hand festlegen
+- `/crit version` – eigene Version, neueste bekannte Version und die Versionen aller Crittler
+  (`/crit version ignorieren` schaltet den Update-Hinweis für die aktuelle Version ab)
+- `/crit neu` – Fenster „Was ist neu“ anzeigen
 - `/crit minimap` – Minimap-Button ein-/ausblenden
 - `/crit reset` – gespeicherte Mitglieder und Tode löschen
 
@@ -62,12 +70,20 @@ Ton-Kanal einstellen.
 ## Neue Version veröffentlichen (CurseForge)
 Die Versionsnummer steht nirgends im Code, sie kommt aus dem Git-Tag.
 
+Vor dem Tag oben in `Update.lua` in `ns.CHANGELOG` einen Eintrag für die neue Version ergänzen
+(neueste zuerst). Das ist der Text im Fenster „Was ist neu“. Die Versionsnummer dort muss
+genau dem Tag entsprechen.
+
 ```bash
 git add -A
 git commit -m "Kurze Beschreibung der Änderung"
 git tag 1.2.1
 git push origin main --tags
 ```
+
+Ist im GitHub-Repo das Secret `DISCORD_WEBHOOK_URL` hinterlegt (Settings > Secrets and variables >
+Actions), meldet `.github/workflows/discord.yml` jede neue Version mit den Commit-Nachrichten
+im Discord. Ohne das Secret passiert nichts.
 
 CurseForge baut aus dem Tag automatisch das Zip. Ein Tag mit `beta` oder `alpha` im Namen
 (z. B. `1.3.0-beta1`) wird als Beta bzw. Alpha markiert, alles andere als Release.

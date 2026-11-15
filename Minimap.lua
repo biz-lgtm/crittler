@@ -25,6 +25,13 @@ border:SetSize(53, 53)
 border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 border:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 
+-- roter Punkt: es gibt eine neuere Version
+local badge = b:CreateTexture(nil, "OVERLAY", nil, 2)
+badge:SetSize(8, 8)
+badge:SetColorTexture(1, 0.2, 0.15, 1)
+badge:SetPoint("TOPRIGHT", b, "TOPRIGHT", -3, -3)
+badge:Hide()
+
 local function Position()
 	local a = math.rad(ns.db.settings.minimap.angle or 215)
 	local r = (Minimap:GetWidth() or 140) / 2 + 5
@@ -65,6 +72,10 @@ b:SetScript("OnEnter", function(self)
 	else
 		GameTooltip:AddLine(format("Nur für Mitglieder der Gilde „%s“", ns.GUILD), 1, 0.4, 0.4)
 	end
+	local latest = ns.UpdateAvailable and ns:UpdateAvailable()
+	if latest and ns:InGuild() then
+		GameTooltip:AddLine(format("Version %s ist verfügbar (du hast %s)", latest, ns.VERSION), 1, 0.4, 0.3)
+	end
 	GameTooltip:AddLine(" ")
 	GameTooltip:AddLine("Linksklick: Fenster öffnen", 0.7, 0.7, 0.7)
 	GameTooltip:AddLine("Rechtsklick: Rangliste im Chat", 0.7, 0.7, 0.7)
@@ -74,6 +85,7 @@ end)
 b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 function ns:UpdateMinimapButton()
+	badge:SetShown(ns.UpdateAvailable ~= nil and ns:UpdateAvailable() ~= nil and ns:InGuild())
 	if ns.db.settings.minimap.hide then
 		b:Hide()
 	else

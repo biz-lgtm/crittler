@@ -1,0 +1,35 @@
+# Meldet jede neue Version im Gilden-Discord.
+# Einrichten: im Discord-Kanal einen Webhook anlegen und die Adresse im GitHub-Repo unter
+# Settings > Secrets and variables > Actions als Secret DISCORD_WEBHOOK_URL speichern.
+# Ohne dieses Secret macht der Ablauf nichts.
+name: Discord-Ankündigung
+
+on:
+  push:
+    tags: ['*']
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    # alpha- und beta-Tags werden nicht angekündigt
+    if: ${{ !contains(github.ref_name, 'alpha') && !contains(github.ref_name, 'beta') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Nachricht senden
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "Kein Secret DISCORD_WEBHOOK_URL hinterlegt, nichts zu tun."
+            exit 0
+          fi
+          prev=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+          if [ -n "$prev" ]; then range="$prev..$TAG"; else range="$TAG"; fi
+          log=$(git log --no-merges --pretty='- %s' "$range" | head -n 15)
+          msg=$(printf '**Crittler %s ist da!**\n%s\n\nAktualisieren über die CurseForge-App (die Datei ist dort in ein paar Minuten verfügbar), danach das Spiel neu starten.' "$TAG" "$log")
+          jq -n --arg content "${msg:0:1900}" '{content: $content, allowed_mentions: {parse: []}}' \
+            | curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK"
