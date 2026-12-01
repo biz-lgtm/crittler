@@ -1,0 +1,20 @@
+Test im Spiel: Liefert das Abenteuerführer-API (Encounter Journal) in WoW Forever Beute pro Boss?
+Jede Zeile einzeln in den Chat kopieren. Das Ergebnis steht im Chat.
+
+1) Gibt es das API und kennt es Instanzen?
+/run C_AddOns.LoadAddOn("Blizzard_EncounterJournal") print("Tiers:", EJ_GetNumTiers and EJ_GetNumTiers(), "C_EncounterJournal:", C_EncounterJournal ~= nil)
+
+2) Dungeons auflisten (ID und Name). Für Schlachtzüge das false durch true ersetzen.
+/run local n=0 for i=1,80 do local id,name=EJ_GetInstanceByIndex(i,false) if not id then break end n=n+1 print(id,name) end print("Dungeons:",n)
+
+3) Bosse einer Instanz. 63 durch eine ID aus Schritt 2 ersetzen.
+/run EJ_SelectInstance(63) for i=1,20 do local name,_,eid=EJ_GetEncounterInfoByIndex(i) if not name then break end print(eid,name) end
+
+4) Beute dieser Instanz, mit dem Boss, der sie fallen lässt (erste 15 Einträge).
+/run EJ_SelectInstance(63) local n=EJ_GetNumLoot() print("Beute:",n) for i=1,math.min(n,15) do local l=C_EncounterJournal.GetLootInfoByIndex(i) if l then print(l.encounterID,l.itemID,l.name) end end
+
+Auswertung:
+- Schritt 1 meldet nil oder einen Fehler: das API gibt es in Forever nicht.
+- Schritt 2 zählt 0: das API ist da, aber leer.
+- Schritt 4 zeigt Gegenstände mit Boss-ID: Dann ließe sich die Zuordnung Boss -> Beute im Spiel auslesen
+  und als weitere Quelle neben forever-db nutzen. Drop-Raten liefert das API nie.

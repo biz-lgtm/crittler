@@ -2,6 +2,9 @@
 
 ## Installation
 1. Den Ordner `Crittler` nach `World of Warcraft/<Forever-Ordner>/Interface/AddOns/` kopieren.
+   Für „Best Item“ muss zusätzlich der Ordner `Crittler_BestItemData` direkt in `Interface/AddOns/` liegen,
+   also neben `Crittler`, nicht darin. Im Repository liegt er im Crittler-Ordner; das CurseForge-Paket
+   legt ihn automatisch an die richtige Stelle. Wer von Hand kopiert, verschiebt ihn eine Ebene nach oben.
 2. Spiel starten, in der Charakterauswahl unter „AddOns“ aktivieren.
 3. Im Spiel `/crit` eingeben.
 
@@ -45,6 +48,13 @@ Falls das Addon als „veraltet“ markiert ist: in `Crittler.toc` die Zahl hint
 - **Rezepte** – ein Klick auf eine Zeile im Reiter „Berufe“ zeigt die Rezepte dieser Person. Erfasst werden
   sie, sobald jemand sein Berufsfenster öffnet. Die Suche im Reiter „Berufe“ findet ab drei Buchstaben
   auch Rezepte und zeigt, wer sie herstellen kann.
+- **Best Item** – der Reiter „Best Item“ (oder `/crit best`) öffnet ein eigenes Fenster. Es zeigt pro Ausrüstungsplatz die drei besten Gegenstände für deine Klasse,
+  Spezialisierung und dein Level: Icon, Name mit Tooltip, Mindestlevel, Quelle (Quest, Dungeon-Boss, Herstellung
+  oder Gegner in der offenen Welt) und der Gewinn gegenüber dem Angelegten in Prozent. Zweihandwaffen werden
+  mit Waffenhand plus Schildhand verglichen. Oben im Fenster: Spezialisierung (automatisch oder fest),
+  Vorschau auf Gegenstände bis 2, 5 oder 10 Level über dir, Quellen ein- und ausblenden und eigene Gewichte.
+  Gezeigt wird nur, was erreichbar ist: Quests und Gegner bis 5 Level über dir (plus Vorschau).
+  Die Texte sind deutsch oder englisch, je nach Sprache des Spiels. Im Kampf wird nichts berechnet.
 - **Update-Hinweis** – gibt es eine neuere Version, erscheint beim Einloggen ein Banner, oben im Fenster
   ein roter Streifen und am Minimap-Knopf ein roter Punkt. Jeder merkt sich die höchste Version, die er
   gesehen hat, und sagt sie weiter; der Hinweis kommt also auch, wenn gerade niemand mit der neuen
@@ -63,6 +73,7 @@ mit gedrückter Maustaste lässt er sich um die Minimap ziehen.
 - `/crit beruf schmied` – wer hat diesen Beruf, mit Stufe
 - `/crit rezept trank` – wer kann etwas mit diesem Namen herstellen
 - `/crit wunsch <Gegenstand>` – auf die Wunschliste setzen (ohne Angabe: Liste anzeigen)
+- `/crit best` – Best Item: die besten Gegenstände pro Platz
 - `/crit rolle tank|heal|dd|auto` – eigene Rolle von Hand festlegen
 - `/crit version` – eigene Version, neueste bekannte Version und die Versionen aller Crittler
   (`/crit version ignorieren` schaltet den Update-Hinweis für die aktuelle Version ab)
@@ -95,6 +106,31 @@ im Discord. Ohne das Secret passiert nichts.
 CurseForge baut aus dem Tag automatisch das Zip. Ein Tag mit `beta` oder `alpha` im Namen
 (z. B. `1.3.0-beta1`) wird als Beta bzw. Alpha markiert, alles andere als Release.
 Die Commit-Nachrichten seit dem letzten Tag werden zum Changelog.
+
+## Best Item: Daten neu bauen
+Addons können nicht ins Internet. Alle Daten für „Best Item“ stehen deshalb in der erzeugten Datei
+`Crittler_BestItemData/BestItemDB.lua` (nicht von Hand ändern). Nach einem Patch wird sie neu gebaut.
+Dafür braucht es Node.js und Git:
+
+```bash
+cd tools
+npm install            # nur beim ersten Mal
+npm run build -- --fetch
+npm test
+```
+
+`--fetch` holt die Quellen (Polestar und forever-db) frisch von GitHub nach `C:\Projekte\_quellen`,
+also neben den Crittler-Ordner. Ohne `--fetch` wird aus dem vorhandenen Stand gebaut, mit
+`--sources <Ordner>` aus einem anderen Ordner. Am Ende steht, wie viele Gegenstände und Quellen in der Datei sind.
+Im Kopf der Datei stehen Datum, Client-Build und die Stände der Quellen. Danach die geänderte Datei
+wie gewohnt committen und taggen.
+
+`tools/ej-test.txt` enthält vier Zeilen für den Chat, mit denen sich im Spiel prüfen lässt, ob der
+Abenteuerführer von Forever Beute pro Boss liefert.
+
+## Lizenz
+Crittler steht unter der GPL-3.0-only (`LICENSE`), weil „Best Item“ Daten und Code aus Polestar übernimmt.
+Alle Quellen und ihre Lizenzen stehen in `THIRD_PARTY.md`.
 
 ## Anpassen
 - **Eigene Sounds:** `.ogg` oder `.mp3` in `Crittler/Sounds/` legen und in `Soundboard.lua`

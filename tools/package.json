@@ -1,0 +1,14 @@
+{
+  "name": "crittler-tools",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "description": "Build-Script und Tests für das Crittler-Modul Best Item",
+  "scripts": {
+    "build": "node build-bestitem.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "fengari": "^0.1.5"
+  }
+}

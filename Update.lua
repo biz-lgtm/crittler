@@ -9,6 +9,8 @@ local ICON = "Interface\\Icons\\Ability_CriticalStrike"
 -- Neueste Version zuerst. Vor jedem Tag hier einen Eintrag ergänzen (siehe LIESMICH.md).
 ns.CHANGELOG = {
 	{ "1.7.0", {
+		"Best Item (eigener Reiter oder /crit best): pro Platz die drei besten Gegenstände für Klasse, Spezialisierung und Level, "
+			.. "mit Quelle und Vergleich zum Angelegten",
 		"Ausrüstung ansehen: Klick auf eine Zeile im Reiter „Statistiken“",
 		"Rezepte ansehen: Klick auf eine Zeile im Reiter „Berufe“. Dafür einmal das eigene Berufsfenster öffnen",
 		"Die Suche im Reiter „Berufe“ findet auch Rezepte und zeigt, wer sie herstellen kann (/crit rezept)",
@@ -17,6 +19,7 @@ ns.CHANGELOG = {
 		"Statistiken: Wer eine veraltete Version hat, ist markiert",
 		"Nach jedem Update zeigt dieses Fenster, was neu ist (jederzeit mit /crit neu)",
 		"/crit version listet die Versionen aller Crittler auf",
+		"Der Sound „Sicko Mode“ ist nicht mehr dabei",
 	} },
 	{ "1.6.1", {
 		"Gilden-Sperre korrigiert: die Gilde heißt „Die Crittlers“",

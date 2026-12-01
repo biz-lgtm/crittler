@@ -3,3 +3,12 @@
 package-as: Crittler
 
 enable-nolib-creation: no
+
+# Die Daten für "Best Item" sind ein eigenes Addon, das bei Bedarf geladen wird.
+# Im Zip liegt der Ordner deshalb neben "Crittler", nicht darin.
+move-folders:
+  Crittler/Crittler_BestItemData: Crittler_BestItemData
+
+# Build-Script und Tests gehören nicht ins Paket
+ignore:
+  - tools

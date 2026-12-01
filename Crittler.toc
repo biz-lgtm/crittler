@@ -1,10 +1,11 @@
 ## Interface: 16001
 ## Title: |cffffd100Die Crittler|r
-## Notes: Gilden-Addon für Freunde: Level-Feier, Level-Rennen, Todeszähler, Karte, Quests, Berufe, Wunschliste, Gruppensuche, Termine, Soundboard, Erfolge und Loot.
+## Notes: Gilden-Addon für Freunde: Level-Feier, Level-Rennen, Todeszähler, Karte, Quests, Berufe, Wunschliste, Gruppensuche, Termine, Soundboard, Erfolge, Loot und Best Item.
 ## Author: Die Crittler
 ## Version: @project-version@
 ## SavedVariables: CrittlerDB
 ## SavedVariablesPerCharacter: CrittlerCharDB
+## X-License: GPL-3.0-only
 ## IconTexture: Interface\Icons\Ability_CriticalStrike
 ## AddonCompartmentFunc: Crittler_OnAddonCompartmentClick
 
@@ -18,6 +19,9 @@ Quests.lua
 Professions.lua
 Recipes.lua
 Gear.lua
+BestItemLocale.lua
+BestItem.lua
+BestItemUI.lua
 Panel.lua
 Wishes.lua
 Events.lua

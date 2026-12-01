@@ -6,7 +6,9 @@ local PAD, HEADER_H, TABS_H, FOOTER_H = 14, 46, 30, 8
 local W = WIDTH - PAD * 2 - 8
 local VIEW_H = HEIGHT - HEADER_H - TABS_H - 10 - FOOTER_H - 6
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local TABS = { "Statistiken", "Termine", "Quests", "Berufe", "Wünsche", "Tode", "Erfolge", "Sounds", "Optionen" }
+local TABS = { "Statistiken", "Termine", "Quests", "Berufe", "Wünsche", "Tode", "Erfolge", "Sounds", "Best Item", "Optionen" }
+-- Dieser Reiter hat keinen eigenen Inhalt: ein Klick öffnet das Best-Item-Fenster (BestItemUI.lua)
+local BEST_TAB = "Best Item"
 local ROLE = {
 	TANK = { label = "Tank", hex = "|cff5a99ff", r = 0.35, g = 0.6, b = 1 },
 	HEALER = { label = "Heiler", hex = "|cff4de666", r = 0.3, g = 0.9, b = 0.4 },
@@ -1260,6 +1262,10 @@ for i, name in ipairs(TABS) do
 	b:SetScript("OnEnter", function(self) self.hover:Show() end)
 	b:SetScript("OnLeave", function(self) self.hover:Hide() end)
 	b:SetScript("OnClick", function()
+		if name == BEST_TAB then
+			ns:ToggleBestItem()
+			return
+		end
 		current = name
 		scrollPos = 0
 		Render()
@@ -1330,6 +1336,8 @@ SlashCmdList["CRITTLER"] = function(input)
 			ns:SendStatus()
 			ns:Print(pick and ("Deine Rolle: " .. ROLE[pick].label) or "Rolle wird wieder automatisch aus der Spezialisierung gelesen.")
 		end
+	elseif cmd == "best" or cmd == "bestitem" then
+		ns:ToggleBestItem()
 	elseif cmd == "rezept" or cmd == "rezepte" then
 		ns:PrintRecipes(arg)
 	elseif cmd == "version" then
@@ -1362,6 +1370,7 @@ SlashCmdList["CRITTLER"] = function(input)
 		print("  /crit beruf <text> – wer hat welchen Beruf (z. B. schmied)")
 		print("  /crit rezept <text> – wer kann das herstellen (z. B. trank)")
 		print("  /crit wunsch <Gegenstand> – auf die Wunschliste setzen")
+		print("  /crit best – Best Item: die besten Gegenstände pro Platz für deine Klasse")
 		print("  /crit rolle tank | heal | dd | auto – eigene Rolle festlegen")
 		print("  /crit version – Versionen aller Crittler (ignorieren: Update-Hinweis abschalten)")
 		print("  /crit neu – was ist neu in dieser Version")

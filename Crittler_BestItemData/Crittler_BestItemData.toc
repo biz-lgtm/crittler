@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: |cffffd100Die Crittler|r – Best-Item-Daten
+## Notes: Gegenstandswerte, Quellen und Gewichte für „Best Item“ von Crittler. Wird bei Bedarf geladen.
+## Notes-enUS: Item stats, sources and weights for Crittler's "Best Item". Loaded on demand.
+## Author: Die Crittler
+## Version: @project-version@
+## X-License: GPL-3.0-only
+## LoadOnDemand: 1
+## Dependencies: Crittler
+
+BestItemDB.lua
